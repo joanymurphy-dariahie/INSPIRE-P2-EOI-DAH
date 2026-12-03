@@ -29,8 +29,11 @@ td.n,th.n{text-align:center}
 </head>
 <body>
 <main>
-<h1>INSPIRE - P2 - EOIs - Research infrastructure projects in Digital Arts and Humanities</h1>
-<p class="sub">18 projects, 15 organisations. Each ribbon is an organisation's involvement in a project, flowing through Project and Type to Category. Band thickness shows the number of organisations involved. Hover or tap a project or an organisation for details. The projects have been divided into 3 categories, Arts, Humanities and Creative Industries, by DARIAH-IE and are subjective. For example, NARL has been added to Humanities - despite being submitted to RI under Social Sciences. PRISM has been categorised as Adjacent as the category is unclear.</p>
+<h1>INSPIRE - P2 - EOIs - Arts and Humanities - DARIAH-IE Analysis</h1>
+<p class="sub">This information has been sourced from INSPIRE Phase 2 EOIs, the Resource and Project Type categories have been added by DARIAH-IE as part of the analysis process and may not accurately reflect the intent or scope of the EOI as submitted by the HEI.</p>
+
+<p class="sub">18 projects, 15 organisations. Each ribbon is an organisation's involvement in a project, flowing through Project Name and Resource Type to Category. Band thickness shows the number of organisations involved. Hover or tap a project or an organisation for details. The projects have been divided into 3 categories: Arts, Humanities, and Creative Industries/Technologies. Note that NARL has been added to Humanities - although it was submitted to RI under Social Sciences. PRISM has been categorised as Adjacent.</p>
+<p class="sub">This visualisation is a work in progress, if you have any clarifications or further information then please <a href="mailto:joan.y.murphy@tcd.ie">contact me directly</a>.</p>
 <div class="legend" id="legend"></div>
 <div id="info">Hover over a project, organisation or ribbon.</div>
 <div class="scroll"><svg id="viz" viewBox="0 0 1000 780" role="img" aria-label="Alluvial diagram of organisations, projects, types and categories"></svg></div>
@@ -54,7 +57,7 @@ const P=[
 ["SCREEN","The National Research and Innovation Centre for the Creative Industries - SCREEN","Research facility","Creative Industries",["IADT"],[],[]],
 ["SOUND","The National Research and Innovation Centre for the Creative Industries - SOUND","Research facility","Creative Industries",["IADT"],[],[]],
 ["Shared AV & Immersive Media","Shared Audio-visual and Immersive Media Research Infrastructure","Research facility","Arts",["MU"],[],[]],
-["Creativity Works","Creativity Works - Ireland’s Shared National Design Research Infrastructure","Virtual space (platform)","Creative Industries",["NCAD"],[],[]],
+["Creativity Works","Creativity Works - Ireland’s Shared National Design Research Infrastructure","Research facility","Creative Industries",["NCAD"],[],[]],
 ["Irish Institute for Creative Research","Irish Institute for Creative Research in Art, Design & Heritage","Virtual space (platform)","Arts",["NCAD"],[],[]],
 ["CARISCA","Capture and Analysis Research Instrument Suite for Culture and the Arts (CARISCA)","Centralised physical resources","Humanities",["TCD"],[],["UCC","UoG","MU","UL","NCAD"]],
 ["PRISM","PRISM (Public Research, Impact and Storytelling Media): Ireland’s National Research Communications and Knowledge Exchange Infrastructure","Distributed physical resources","Adjacent",["TCD"],[],[]],
@@ -63,7 +66,7 @@ const P=[
 ["Dána - Global Irish Institute","Dána: The Global Irish Institute for Arts Practice Research","Research facility","Arts",["UoG"],["UCC","UL"],[]],
 ["National Humanities Laboratory","National Humanities Laboratory Shared Infrastructure","Distributed physical resources","Humanities",["UCC"],["UL","MU"],[]],
 ["Regional TRE & Data Platform","Regional Trusted Research Environment and Active Data Platform","Virtual space (platform)","Humanities",["UCC"],["MTU","SETU","UL"],[]],
-["PACT","Performing Arts and Creative Technologies (PACT)","Research facility","Arts",["UCD"],[],["TUD","NCAD","IADT",]],
+["PACT","Performing Arts and Creative Technologies (PACT)","Research facility","Creative Industries",["UCD"],[],["TUD","NCAD","IADT",]],
 ["National Humanities Platform","National Humanities Platform","Virtual space (platform)","Humanities",["UL"],["UCC","MU"],[]],
 ["Imbas","Imbas: a National Data Centre for Celtic Studies","Centralised physical resources","Humanities",["UoG"],[],["DIAS"]],
 ["National Archaeological Research Lab (NARL)", "National Archaeological Research Laboratory","Centralised physical resources","Humanities",["UCD"],[],["UCC","UoG"]]
@@ -78,7 +81,12 @@ const U=15,H=740,T=10,BW=12;
 // orderings
 const tAvg=t=>{const r=P.filter(p=>p.type===t);return r.reduce((s,p)=>s+ci(p.cat),0)/r.length};
 const types=[...new Set(P.map(p=>p.type))].sort((a,b)=>tAvg(a)-tAvg(b));
-P.sort((a,b)=>ci(a.cat)-ci(b.cat)||types.indexOf(a.type)-types.indexOf(b.type));
+P.sort((a,b)=>
+  ci(a.cat)-ci(b.cat)                          // 1. category (order set by CATS)
+  ||a.L[0].localeCompare(b.L[0])               // 2. lead organisation, A-Z
+  ||a.short.localeCompare(b.short)             // 3. project short name, A-Z
+  ||types.indexOf(a.type)-types.indexOf(b.type) // 4. type, last resort only
+);
 P.forEach((p,i)=>p.i=i);
 const rows=[];
 P.forEach(p=>{p.L.forEach(o=>rows.push({o,p,role:"Lead"}));p.Pa.forEach(o=>rows.push({o,p,role:"Partner"}));p.Po.forEach(o=>rows.push({o,p,role:"Potential partner"}))});
